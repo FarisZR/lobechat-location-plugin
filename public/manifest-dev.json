@@ -1,0 +1,27 @@
+{
+  "api": [
+    {
+      "url": "http://localhost:3400/api/location",
+      "name": "fetchLocation",
+      "description": "Fetch the user's current location coordinates from the browser",
+      "parameters": {
+        "properties": {
+          "requestPermission": {
+            "description": "Whether to request location permission if not already granted",
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    }
+  ],
+  "gateway": "http://localhost:3400/api/gateway",
+  "identifier": "lobechat-location-plugin",
+  "ui": {
+    "url": "http://localhost:3400",
+    "height": 200
+  },
+  "version": "1"
+}

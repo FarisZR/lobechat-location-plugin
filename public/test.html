@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location Plugin Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Location Plugin Test Page</h1>
+
+    <div class="test-section">
+        <h2>API Test</h2>
+        <button onclick="testAPI()">Test API Endpoint</button>
+        <div id="apiResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Geolocation Test</h2>
+        <button onclick="testGeolocation()">Test Browser Geolocation</button>
+        <div id="geoResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Manifest Check</h2>
+        <button onclick="checkManifest()">Check Manifest</button>
+        <div id="manifestResult" class="result"></div>
+    </div>
+
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('apiResult');
+            resultDiv.innerHTML = 'Testing API...';
+
+            try {
+                const response = await fetch('/api/test');
+                const data = await response.json();
+                resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+            }
+        }
+
+        function testGeolocation() {
+            const resultDiv = document.getElementById('geoResult');
+            resultDiv.innerHTML = 'Testing geolocation...';
+
+            if (!navigator.geolocation) {
+                resultDiv.innerHTML = '<strong>Error:</strong> Geolocation is not supported by this browser';
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const data = {
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude,
+                        accuracy: position.coords.accuracy,
+                        timestamp: new Date().toISOString()
+                    };
+                    resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                },
+                (error) => {
+                    let errorMessage = 'Unknown error';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMessage = 'Permission denied by user';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMessage = 'Position unavailable';
+                            break;
+                        case error.TIMEOUT:
+                            errorMessage = 'Timeout';
+                            break;
+                    }
+                    resultDiv.innerHTML = `<strong>Error:</strong> ${errorMessage}`;
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000
+                }
+            );
+        }
+
+        async function checkManifest() {
+            const resultDiv = document.getElementById('manifestResult');
+            resultDiv.innerHTML = 'Checking manifest...';
+
+            try {
+                const response = await fetch('/manifest-dev.json');
+                const data = await response.json();
+                resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
